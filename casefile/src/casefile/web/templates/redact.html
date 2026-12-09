@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% set nav = 'cases' %}
+{% block title %}Redaction A-{{ a.id }} · casefile{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/cases">Cases</a> / <a href="/cases/{{ case.slug }}">{{ case.title }}</a> / <a href="/cases/{{ case.slug }}/production">Production</a> / <a href="/assets/{{ a.id }}">A-{{ a.id }}</a> /</p>
+<div class="flaghead">
+  <h1>Redaction · A-{{ a.id }} <span class="sub">{{ a.duration_s|ts }}</span></h1>
+  <span id="rstate" class="sub"></span>
+</div>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+{% if flash %}<div class="alert ok">{{ flash }}</div>{% endif %}
+<p class="sub">Policy: blur civilians' faces and licence plates; on-duty officers stay visible. Every detected track is a suggestion: decide each one, draw boxes for anything the detector missed, then watch the whole file with the boxes shown and sign off. The blur is burned into the exported footage.</p>
+{% if not run %}
+<div class="alert err">Not scanned yet. Run <code>casefile redact detect {{ a.id }}</code> (a few minutes per 10 min of 1080p footage; local models only).</div>
+{% else %}
+<p class="sub">Scanned {{ run.at }} by {{ run.by }}{% if run.detectors %} · {{ run.detectors|join(', ') }}{% endif %}{% if run.seconds %} · {{ run.frames }} frames in {{ run.seconds }} s{% endif %}</p>
+{% endif %}
+
+<div class="review">
+<section class="panel">
+  {% if has_proxy %}
+  <div class="player" id="rplayer">
+    <video id="rvideo" src="/assets/{{ a.id }}/proxy.mp4" controls preload="metadata"></video>
+    <canvas id="roverlay"></canvas>
+  </div>
+  {% else %}<div class="alert err">No proxy for this file: run <code>casefile asset prep {{ a.id }}</code>.</div>{% endif %}
+  <div class="controls">
+    <span class="clock" id="rclock">0:00.0</span>
+    <label class="inline"><input type="checkbox" id="rblur" checked> preview blur</label>
+    <label class="inline"><input type="checkbox" id="rfalse"> show false</label>
+    <span class="spacer"></span>
+    <label class="inline">Draw <select id="rkind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></label>
+    <button class="btn small" id="rdraw" title="Drag a box on the paused video (d)">✎ draw box</button>
+  </div>
+  <p class="hint"><kbd>space</kbd> play · <kbd>←</kbd>/<kbd>→</kbd> 1 s · <kbd>,</kbd>/<kbd>.</kbd> frame · <kbd>j</kbd>/<kbd>k</kbd> next/previous track · with a track selected: <kbd>b</kbd> blur, <kbd>v</kbd> visible (officer), <kbd>x</kbd> false, <kbd>u</kbd> undecide · <kbd>d</kbd> draw (adds to the selected hand-drawn track)</p>
+
+  <h2 style="margin-top:14px">Sign-off</h2>
+  {% if st.signed %}
+    <p><span class="chip st-confirmed">signed off</span> by {{ a.redaction_signoff.by }} {{ a.redaction_signoff.at }}{% if a.redaction_signoff.note %}: {{ a.redaction_signoff.note }}{% endif %}</p>
+    <form method="post" action="/assets/{{ a.id }}/redact/signoff"><input type="hidden" name="revoke" value="1"><button class="btn small">Withdraw</button></form>
+  {% else %}
+    {% if st.stale %}<p class="warnt">Tracks changed after the last sign-off ({{ a.redaction_signoff.by }}, {{ a.redaction_signoff.at }}).</p>{% endif %}
+    <ul class="checks" id="rblockers">{% for b in blockers %}<li><span class="chip st-denied">blocker</span> {{ b }}</li>{% endfor %}</ul>
+    <form method="post" action="/assets/{{ a.id }}/redact/signoff" class="row">
+      <label>Note<input name="note" placeholder="watched at 1×; agents visible, both drivers blurred"></label>
+      <button class="btn primary">I watched the whole file with the boxes shown: nothing is missing</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="panel right">
+  <div class="fhead">
+    <h2>Tracks <span class="sub">{{ tracks|length }}</span></h2>
+    <span class="spacer"></span>
+    <button class="btn small bulk" data-kind="plate">blur all pending plates</button>
+    <button class="btn small bulk" data-kind="face">blur all pending faces</button>
+  </div>
+  {% if not tracks %}<p class="none">No tracks.{% if run %} The detector found nothing: watch the file and draw boxes for anything it missed.{% endif %}</p>{% endif %}
+  <ol class="rtracks" id="rtracks">
+  {% for t in tracks %}
+    <li class="rtrack st-{{ t.status }}" id="r-{{ t.id }}" data-id="{{ t.id }}">
+      {% if t.thumb %}<img src="/redact/thumbs/{{ t.id }}.jpg" alt="" loading="lazy">{% else %}<div class="nothumb">{{ t.kind }}</div>{% endif %}
+      <div class="rbody">
+        <div class="fhead">
+          <b>R-{{ t.id }}</b> <span class="chip">{{ t.kind }}</span>{% if t.source == 'manual' %}<span class="chip">drawn</span>{% endif %}
+          <a href="#" class="seek" data-t="{{ t.t_start }}">{{ t.t_start|ts }}–{{ t.t_end|ts }}</a>
+          <span class="sub">{{ t.hits }} boxes{% if t.score_max is not none %} · {{ '%.2f'|format(t.score_max) }}{% endif %}</span>
+        </div>
+        <div class="acts">
+          <button class="btn small dec" data-s="blur">Blur</button>
+          <button class="btn small dec" data-s="keep">{{ 'Visible (officer)' if t.kind == 'face' else 'Leave visible' }}</button>
+          <button class="btn small dec" data-s="false">False</button>
+          <button class="btn small dec" data-s="pending" title="undecide">↺</button>
+          <span class="rstatus">{{ t.status }}{% if t.decided_by %} · {{ t.decided_by }}{% endif %}{% if t.note %} · {{ t.note }}{% endif %}</span>
+        </div>
+        <details><summary>trim{% if t.source == 'manual' %} / delete{% endif %}</summary>
+          <form method="post" action="/assets/{{ a.id }}/redact/tracks/{{ t.id }}/trim" class="row">
+            <label class="narrow">From<input name="start" value="{{ t.t_start|ts }}"></label>
+            <label class="narrow">To<input name="end" value="{{ t.t_end|ts }}"></label>
+            <button class="btn small">Trim</button>
+          </form>
+          {% if t.source == 'manual' %}<form method="post" action="/assets/{{ a.id }}/redact/tracks/{{ t.id }}/delete"><button class="btn small">Delete</button></form>{% endif %}
+        </details>
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+</div>
+<script type="application/json" id="rdata">{{ data|tojson }}</script>
+<script src="/static/redact.js"></script>
+{% endblock %}

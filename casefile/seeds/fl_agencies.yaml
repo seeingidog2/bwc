@@ -1,0 +1,41 @@
+# Florida law-enforcement agencies, seed set.
+# portal_url / records_email / portal_type are deliberately NOT filled in: verify each on the
+# agency's official site and edit here (or via `casefile agency edit` in milestone 2).
+# Statute: Fla. Stat. ch. 119. BWC-specific exemption: s. 119.071(2)(l).
+state: FL
+agencies:
+  - name: Miami-Dade Sheriff's Office
+    county: Miami-Dade
+    agency_type: sheriff
+    fee_notes: "Successor to Miami-Dade Police Department (2025). Older incidents may be held under MDPD."
+  - name: Broward Sheriff's Office
+    county: Broward
+    agency_type: sheriff
+  - name: Palm Beach County Sheriff's Office
+    county: Palm Beach
+    agency_type: sheriff
+  - name: Hillsborough County Sheriff's Office
+    county: Hillsborough
+    agency_type: sheriff
+  - name: Orange County Sheriff's Office
+    county: Orange
+    agency_type: sheriff
+  - name: Pinellas County Sheriff's Office
+    county: Pinellas
+    agency_type: sheriff
+  - name: Jacksonville Sheriff's Office
+    county: Duval
+    agency_type: sheriff
+  - name: Polk County Sheriff's Office
+    county: Polk
+    agency_type: sheriff
+  - name: Tampa Police Department
+    county: Hillsborough
+    agency_type: police
+  - name: Orlando Police Department
+    county: Orange
+    agency_type: police
+  - name: Florida Highway Patrol
+    county: null
+    agency_type: state
+    fee_notes: "Division of FLHSMV; records requests may route through the department."

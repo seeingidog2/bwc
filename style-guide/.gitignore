@@ -1,0 +1,10 @@
+node_modules/
+out/
+.env*
+*.local
+# Render outputs are committed selectively; big MP4s stay out by default
+samples/**/*.mp4
+dist-gallery/
+
+# Export bundles copied in by casefile (real footage; never committed)
+public/bundles/

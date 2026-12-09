@@ -1,0 +1,36 @@
+{
+  "name": "bwc-overlays",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bodycam case-reconstruction overlay components (Remotion) + style guide",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "gallery": "vite --config gallery/vite.config.ts",
+    "gallery:build": "vite build --config gallery/vite.config.ts",
+    "render": "node scripts/render-sample.mjs",
+    "schema": "node scripts/gen-schema.mjs",
+    "validate-case": "node scripts/validate-case.mjs",
+    "render-episode": "node scripts/render-episode.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@remotion/zod-types": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

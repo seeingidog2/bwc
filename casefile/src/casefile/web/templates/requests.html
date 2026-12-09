@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set nav = 'requests' %}
+{% block title %}Requests · casefile{% endblock %}
+{% block main %}
+<h1>Records requests</h1>
+<p class="hint">casefile never sends anything. Drafts wait for your approval; approved requests are submitted by you, by hand.</p>
+<div class="board">
+  {% for key, title, reqs in columns %}
+  <section class="col col-{{ key }}">
+    <h2>{{ title }} <span class="n">{{ reqs|length }}</span></h2>
+    {% for r in reqs %}
+    {% set overdue = r.follow_up_at and r.follow_up_at <= now %}
+    <a class="card link {% if overdue %}overdue{% endif %}" href="/requests/{{ r.id }}">
+      <div class="title"><b>{{ rid(r) }}</b> {{ r.agency.name }}</div>
+      <div class="sub">{{ r.case.title }}</div>
+      <div class="chips">
+        <span class="chip st-{{ r.status }}">{{ r.status.replace('_', ' ') }}</span>
+        {% if r.portal_ref %}<span class="chip">#{{ r.portal_ref }}</span>{% endif %}
+        {% if r.fee_quoted %}<span class="chip">${{ r.fee_quoted }}</span>{% endif %}
+        {% if r.follow_up_at %}<span class="chip {% if overdue %}warn{% endif %}">follow up {{ r.follow_up_at|d }}</span>{% endif %}
+      </div>
+    </a>
+    {% else %}<p class="none">none</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

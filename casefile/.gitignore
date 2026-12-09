@@ -1,0 +1,11 @@
+.env
+.secrets.toml
+*.secrets.*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+/data/
+/media/
+.secrets/

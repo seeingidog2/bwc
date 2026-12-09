@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set nav = 'cases' %}
+{% block title %}Review A-{{ a.id }} · casefile{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/cases">Cases</a> / <a href="/cases/{{ case.slug }}">{{ case.title }}</a> /</p>
+<div class="flaghead"><h1>A-{{ a.id }} · {{ a.kind }} · {{ a.original_filename or '' }}</h1>{% if (a.meta or {}).get('probe', {}).get('has_video') %}<a class="btn" href="/assets/{{ a.id }}/redact">Redaction →</a>{% endif %}</div>
+<p class="sub">{{ a.duration_s|ts }}{% if a.device_id %} · {{ a.device_id }}{% endif %}{% if a.recorded_at %} · recorded {{ a.recorded_at|dt }}{% endif %}{% if transcript_meta.model %} · transcript: {{ transcript_meta.model }}{% if not transcript_meta.diarized %} (no speaker labels){% endif %}{% endif %}</p>
+
+<div class="review">
+  <div class="left">
+    {% if has_proxy %}
+    <div class="player">
+      <video id="video" src="/assets/{{ a.id }}/proxy.mp4" controls preload="metadata" playsinline></video>
+      <div id="mutebadge" class="mutebadge" hidden>MUTED</div>
+    </div>
+    {% else %}<div class="alert err">No review proxy for this file. Run <code>casefile asset prep {{ case.slug }}</code>.</div>{% endif %}
+    <div class="controls">
+      <span class="clock" id="clock">0:00.0</span>
+      <label title="Mute confirmed regions (and suggested ones) while playing, to hear the result"><input type="checkbox" id="mutepreview" checked> preview mutes <kbd>m</kbd></label>
+      <label><input type="checkbox" id="stopafter" checked> stop after the flag</label>
+      <span class="spacer"></span>
+      <span class="manual">
+        <button class="btn small" id="setin" type="button">in <kbd>i</kbd></button>
+        <button class="btn small" id="setout" type="button">out <kbd>o</kbd></button>
+        <span id="range" class="sub">no region</span>
+        <select id="newkind" aria-label="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select>
+        <button class="btn small" id="addflag" type="button" disabled>add flag</button>
+      </span>
+    </div>
+    <p class="keys sub"><kbd>j</kbd>/<kbd>k</kbd> next/previous flag · <kbd>enter</kbd> replay · <kbd>c</kbd> confirm · <kbd>x</kbd> reject · <kbd>space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> 2 s</p>
+    <section class="panel transcript">
+      <h2>Transcript</h2>
+      <div id="segments" class="segments"></div>
+    </section>
+  </div>
+  <aside class="right panel">
+    <div class="flaghead">
+      <h2>Flags</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" data-filter="suggested" class="on">to review <span id="n-suggested"></span></button>
+        <button type="button" data-filter="confirmed">confirmed <span id="n-confirmed"></span></button>
+        <button type="button" data-filter="rejected">rejected <span id="n-rejected"></span></button>
+        <button type="button" data-filter="all">all</button>
+      </div>
+    </div>
+    <p class="sub">Every flag is a suggestion until you decide. Confirmed profanity/PII becomes a mute region in the export.</p>
+    <ol id="flags" class="flags"></ol>
+  </aside>
+</div>
+<script id="data" type="application/json">{{ {"asset": a.id, "flags": flags, "segments": segments}|tojson }}</script>
+<script src="/static/review.js" defer></script>
+{% endblock %}

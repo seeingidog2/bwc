@@ -1,0 +1,218 @@
+<h1>Phase 1 runbook: first real cases, from request to published video</h1>
+<p>This runbook is for the person operating casefile. It lists everything to do, in order, to
+take two or three real cases from records request to published video. Commands run from
+<code>casefile/</code> with <code>uv run casefile …</code> (shortened to <code>casefile …</code> below). The web UI starts
+with <code>casefile web</code> and prints a link with a one-time token.</p>
+<p><strong>Ground rules that the tool enforces and you must not work around</strong></p>
+<ul>
+<li>casefile never sends anything. You approve every request, submit it yourself and record
+that you did.</li>
+<li>Every flag, blur and narration line is a suggestion until you decide it.</li>
+<li>Secrets live only in <code>.env</code> and <code>.secrets/</code>. Never paste them into chat, tickets or commits.</li>
+</ul>
+<p><strong>What &quot;done&quot; looks like for this phase</strong></p>
+<ul>
+<li>[ ] 2–3 cases requested from 2+ agencies, with every agency reply recorded</li>
+<li>[ ] At least one case fulfilled, produced, redacted, rendered with <code>--final</code>, uploaded and
+linked</li>
+<li>[ ] <code>casefile youtube roi</code> shows that case with real fees, wait and views</li>
+<li>[ ] A list of the friction you hit (see section 11)</li>
+</ul>
+<hr>
+<h2>0. Before anything else</h2>
+<ul>
+<li>[ ] <strong>Free disk space.</strong> About 7 GB is free. One 10-minute bodycam file plus its proxy,
+mezzanine and render uses 2–3 GB. Aim for at least 100 GB, or set <code>CASEFILE_DATA_DIR</code>
+to a larger drive before you ingest anything. Run <code>casefile export prune --delete</code>
+now and then.</li>
+<li>[ ] <strong>Commit the code.</strong> Nothing is committed yet. Ask Claude to commit before real data goes
+in, so you have a known-good version to return to.</li>
+<li>[ ] <strong>Back up the database.</strong> Real request history will live in the <code>casefile</code> database,
+and <code>request_event</code> is the legal paper trail. Set up a nightly dump, for example
+<code>docker exec casefile-postgres-1 pg_dump -U casefile casefile | gzip &gt; backups/casefile-$(date +%F).sql.gz</code>
+to a folder outside the repo.</li>
+<li>[ ] <strong>Use the main database.</strong> Phase 1 runs against <code>casefile</code>, not <code>casefile_scratch</code>.
+Test runs used <code>casefile_scratch</code>; leave it for experiments. Check the header of the
+web UI: it shows <code>db casefile</code>.</li>
+<li>[ ] <code>docker compose up -d</code> (start Docker Desktop first), then <code>uv run alembic upgrade head</code>.
+The database should be at revision <code>0008</code>.</li>
+</ul>
+<h2>1. One-time setup: identity and secrets (<code>.env</code>)</h2>
+<ul>
+<li>[ ] <code>CASEFILE_OPERATOR_NAME=&lt;your name&gt;</code>: recorded on every approval, decision and
+sign-off. It defaults to your macOS user name.</li>
+<li>[ ] <code>CASEFILE_REPLY_TO=</code>: the real mailbox agencies should reply to. It is currently the
+placeholder <code>records@example.invalid</code>, which goes into every request. Use a dedicated
+address for the channel, not your personal one.</li>
+<li>[ ] <code>CASEFILE_REQUESTER_NAME=</code>: optional. Florida accepts anonymous requests. Texas
+requests still need the details of the incident (see section 3).</li>
+<li>[ ] <code>CASEFILE_TIMEZONE</code>: already <code>America/New_York</code>. Change it if you work elsewhere.</li>
+<li>[ ] Already set: <code>OPENROUTER_API_KEY</code> (email classifier, narration suggestions) and
+<code>HF_TOKEN</code> (speaker diarization).</li>
+<li>[ ] <strong><code>ELEVENLABS_API_KEY</code> and <code>CASEFILE_ELEVENLABS_VOICE_ID</code></strong>: add both. Pick the voice in
+your ElevenLabs library. This is paid; each line is cached, so you pay for it only once.</li>
+<li>[ ] Optional: <code>CASEFILE_FOLLOW_UP_DAYS</code> (default 10) and <code>CASEFILE_FEE_ESTIMATE_THRESHOLD</code>
+(default $25: requests ask for an estimate above this amount).</li>
+</ul>
+<h2>2. One-time setup: Google (Gmail + YouTube), about 15 minutes</h2>
+<p>All of these are free and read-only. Use one GCP project for both.</p>
+<ul>
+<li>[ ] In the GCP console, enable <strong>Gmail API</strong>, <strong>YouTube Data API v3</strong> and <strong>YouTube
+Analytics API</strong>.</li>
+<li>[ ] Create an OAuth client of type <strong>Desktop app</strong>. Save its JSON as
+<code>.secrets/gmail_client.json</code>; YouTube uses the same file.</li>
+<li>[ ] OAuth consent screen: set the publishing status to <strong>In production</strong>. In &quot;Testing&quot;,
+Google expires the login after 7 days and syncs start failing. Expect an &quot;unverified
+app&quot; warning; only you see it.</li>
+<li>[ ] In the records mailbox, create the Gmail label <code>casefile</code>. Add a filter that applies it
+to agency mail (portal domains such as govqa.us, nextrequest.com and justfoia.com,
+plus each agency's records address as you learn it).</li>
+<li>[ ] <code>casefile inbox auth</code>: sign in as the records mailbox.</li>
+<li>[ ] <code>casefile youtube auth</code>: sign in as the channel's account (or brand account).</li>
+<li>[ ] Check: <code>casefile inbox pull --dry-run</code> lists labeled mail;
+<code>casefile youtube sync</code> says &quot;synced 0 videos&quot;.</li>
+</ul>
+<h2>3. Agencies</h2>
+<p>All 11 seeded Florida agencies still have <code>portal_url = TODO</code> and no records email.
+Requests can't be submitted until you fill these in.</p>
+<ul>
+<li>[ ] Pick the agencies for your first cases (2–3 is plenty). <code>casefile agency list</code></li>
+<li>[ ] For each one, find its public records page yourself and record it:
+<code>casefile agency edit &quot;&lt;agency&gt;&quot; --portal-url URL --portal-type govqa|nextrequest|justfoia|email_only|other --email records@… --fee-notes &quot;…&quot;</code></li>
+<li>[ ] Rate limits: the default is 3 open requests and 5 new requests per week per agency.
+Keep the defaults for phase 1. To lower one: <code>--max-open N</code> / <code>--max-new-per-week N</code>.</li>
+<li>[ ] Texas agencies (<code>--state TX</code>) need the date, approximate time, specific location and
+at least one named person in the recording. The drafting step refuses without them.</li>
+</ul>
+<h2>4. Choose and enter the first cases</h2>
+<p>Good first cases are in Florida, 1–6 months old, with charges filed or the case closed.
+Active investigations get denied under §119.071(2)(c). Choose agencies whose portal you
+have now recorded.</p>
+<ul>
+<li>[ ] <code>casefile case add --title &quot;…&quot; --date YYYY-MM-DD --time HH:MM --location &quot;…&quot; --ref &lt;report no.&gt; --link &lt;news URL&gt; --score 0-100</code></li>
+<li>[ ] People: <code>casefile case add-person CASE &quot;Name&quot; --role subject|officer|witness|victim|other</code>.
+Victims and witnesses are never named in requests. Names you add are also used to
+flag spoken names in transcripts.</li>
+<li>[ ] <code>casefile case edit CASE --disposition charged_pending|closed|…</code>, so the denial risk is
+visible.</li>
+</ul>
+<h2>5. Requests: draft → approve → submit by hand</h2>
+<ul>
+<li>[ ] <code>casefile request draft CASE &quot;&lt;agency&gt;&quot;</code> (all five record kinds by default; narrow with
+<code>--kind bwc --kind 911 …</code>).</li>
+<li>[ ] Read the draft: <code>casefile request show R-N</code>. Edit it with <code>casefile request edit R-N</code>.
+After <code>case edit</code>, run <code>request rerender</code>.</li>
+<li>[ ] <code>casefile request approve R-N</code>. You type the request id to confirm; this is the human
+approval gate.</li>
+<li>[ ] Submit it yourself through the portal or by email, following the checklist that
+<code>request show</code> prints after approval. Keep the confirmation email or screenshot.</li>
+<li>[ ] <code>casefile request mark-submitted R-N --via portal|email --portal-ref &lt;tracking no.&gt;</code>.
+The portal reference is how agency emails get matched to the request automatically.</li>
+<li>[ ] The Requests board in the web UI shows the same lifecycle.</li>
+</ul>
+<h2>6. Daily: agency replies, fees, follow-ups (about 10 minutes a day)</h2>
+<ul>
+<li>[ ] <code>casefile inbox pull</code>: classifies new agency mail and applies confident matches.
+Anything uncertain goes to the queue.</li>
+<li>[ ] <code>casefile inbox list</code> → <code>inbox show N</code> → <code>inbox accept N</code> (with corrections) or
+<code>inbox ignore N</code>.</li>
+<li>[ ] Record anything that didn't arrive by email (portal messages, phone calls):
+<code>casefile request log-event R-N --status … --note &quot;…&quot; --portal-ref … --due … --follow-up +7d</code></li>
+<li>[ ] <strong>Fees.</strong> When a quote arrives: <code>--status fee_quoted --fee-quoted 42.50 --due &lt;pay-by&gt;</code>.
+Pay it yourself; casefile never pays. Then: <code>--status paid --fee-paid 42.50</code>.
+Accurate fee amounts are what the ROI report runs on.</li>
+<li>[ ] Denials: <code>--status denied --denial-basis &quot;119.071(2)(c)&quot;</code>. Decide whether to appeal
+(<code>--status appealed</code>).</li>
+<li>[ ] <code>casefile request due</code>: follow-ups, deadlines, and approved requests you haven't
+submitted yet.</li>
+<li>[ ] Weekly: <code>casefile agency stats</code> (outcomes, time to fulfil, fees, rate-limit use).</li>
+</ul>
+<h2>7. Footage in</h2>
+<ul>
+<li>[ ] Download from the agency's share link (usually Axon Evidence.com) in your browser, or
+use <code>casefile asset fetch CASE &lt;direct https link&gt; --request R-N</code> for a direct file
+link.</li>
+<li>[ ] <code>casefile asset add CASE &lt;files…&gt; --kind bwc|dashcam|911|cad|report --request R-N --device &lt;serial&gt; --recorded-at YYYY-MM-DDTHH:MM:SS</code>.
+Files are hashed and stored read-only. Use <code>--move</code> to avoid a second copy on a full
+disk.</li>
+<li>[ ] Record what arrived: <code>request log-event R-N --status fulfilled|partially_fulfilled --item bwc=received --item 911=denied …</code>.
+The fulfilment date drives &quot;views per day waited&quot;.</li>
+<li>[ ] <code>casefile asset prep CASE</code>: proxies, transcripts, flag suggestions and angle sync.
+Expect roughly real time per file.</li>
+<li>[ ] Check the hints in <code>casefile asset show A-N</code>. Fix the device or recording time with
+<code>asset edit</code> if needed.</li>
+</ul>
+<h2>8. Review: flags (audio) and redaction (video)</h2>
+<ul>
+<li>[ ] <strong>Flags (profanity, spoken PII).</strong> In the web UI, open the case, then each file's
+review page. The player jumps to each flag. Confirm (it will be muted) or reject it.
+Add anything the detector missed. CLI equivalents: <code>flag list / confirm / reject / add</code>.</li>
+<li>[ ] <strong>Faces and plates.</strong> For each video file:
+<code>casefile redact detect A-N</code> (about 0.8× real time, all local). Then open the file's
+<strong>Redaction</strong> page:<ul>
+<li>Decide every track: <strong>Blur</strong> (civilians), <strong>Visible</strong> (officers), <strong>False</strong> (not a
+face or plate; the Axon timestamp overlay is often detected as a plate).</li>
+<li>Watch the <strong>whole</strong> file with boxes shown. Press <code>d</code> and drag to box anything missed:
+people in dark car windows, screens, documents, and agency-burned subtitles that show
+muted words.</li>
+<li><strong>Sign off.</strong> Any later change cancels the sign-off and blocks the export again.</li>
+</ul>
+</li>
+</ul>
+<h2>9. Production → export → cut → render</h2>
+<ul>
+<li>[ ] <strong>Production page</strong> (<code>/cases/&lt;slug&gt;/production</code>): incident time and timezone, roles
+shown on screen (never real names unless charged), speaker → person mapping, who wore
+each camera, timeline events and the content advisory.</li>
+<li>[ ] <code>casefile export check CASE</code>, then fix every blocker. <code>casefile export run CASE</code>
+burns in the blur and mutes (several minutes per 10 minutes of footage).</li>
+<li>[ ] <strong>Cut page</strong> (<code>/cases/&lt;slug&gt;/cut</code>): add shots and cards and set their order.
+&quot;Suggest&quot; drafts narration with citations to transcript timestamps and documents.
+<strong>Check every claim against its source</strong>, edit, then approve.
+<strong>Voice</strong> each approved line (ElevenLabs, paid, cached).</li>
+<li>[ ] <code>casefile render CASE --check</code> (plan only), then a draft render
+(<code>casefile render CASE</code>). Draft narration is watermarked &quot;DRAFT&quot;. Watch it end to end.</li>
+<li>[ ] <code>casefile render CASE --final --out exports/&lt;slug&gt;.mp4</code>. This refuses to run while any
+narration is still a draft or unvoiced.</li>
+</ul>
+<h2>10. Publish and link</h2>
+<ul>
+<li>[ ] Upload the final render in <strong>YouTube Studio</strong> yourself: title, description (cite the
+agency and the records request), age restriction if needed, and the &quot;altered or
+synthetic content&quot; disclosure for the AI voice if YouTube requires it.</li>
+<li>[ ] <code>casefile youtube link &lt;video URL&gt; CASE --bundle data/exports/&lt;slug&gt;</code> (or the
+<strong>Videos</strong> page). This ties the video to the exact export it was cut from.</li>
+<li>[ ] <code>casefile case edit CASE --status published</code></li>
+<li>[ ] <code>casefile youtube sync</code>. Run it daily, or at least weekly. Analytics run 2–3 days
+behind; the first useful numbers come after about a week.</li>
+<li>[ ] After 28 days: <code>casefile youtube roi --csv reports/</code> and the <strong>ROI</strong> page. Compare
+agencies on views per $, views per day waited and the first-28-days views.</li>
+</ul>
+<h2>11. Keep a friction log</h2>
+<p>Write down, with dates, every time you:</p>
+<ul>
+<li>had to work around the tool, or used SQL or a spreadsheet instead</li>
+<li>were surprised by a classifier decision (inbox), a flag or a redaction track</li>
+<li>waited on something slow (prep, detect, export, render): note the file length and time</li>
+<li>found a missed face, plate, name or swear word in a render. <strong>This is the most important
+item.</strong></li>
+</ul>
+<p>Bring the log to the next build session. It sets the phase 2 priorities.</p>
+<h2>Known limitations going in</h2>
+<ul>
+<li>No portal automation: you submit and copy portal messages by hand (by design in v1).</li>
+<li>Redaction: dark footage gets missed faces, and drawn boxes don't follow movement (you add
+keyframes by hand). Your full watch-through before sign-off is the safety net.</li>
+<li>Detection, transcription and render run from the CLI and take minutes. Run them while
+you review something else.</li>
+<li>ROI is only as good as the fees and dates you record. A missing <code>fee_paid</code> counts as free.</li>
+<li>One operator: there is no multi-user login. The web UI is local-only, behind the token
+link.</li>
+</ul>
+<h2>Cheat sheet: a normal week</h2>
+<p>| When | Do |
+|---|---|
+| Daily | <code>inbox pull</code> → clear the queue → <code>request due</code> → act on follow-ups |
+| On footage | <code>asset add</code> → <code>asset prep</code> → flags → <code>redact detect</code> → redaction sign-off |
+| Per episode | production page → <code>export run</code> → cut page → render draft → <code>--final</code> → Studio → <code>youtube link</code> |
+| Weekly | <code>youtube sync</code>, <code>agency stats</code>, DB backup check, <code>export prune --delete</code>, friction log |</p>

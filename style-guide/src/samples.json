@@ -1,0 +1,585 @@
+[
+ {
+  "id": "MapInset-corner",
+  "componentId": "map-inset",
+  "title": "Corner mini (top-right)",
+  "durationInFrames": 450,
+  "background": "plate",
+  "stills": [
+   12,
+   200,
+   430
+  ]
+ },
+ {
+  "id": "MapInset-half",
+  "componentId": "map-inset",
+  "title": "Half-screen panel",
+  "durationInFrames": 360,
+  "background": "plate-left",
+  "stills": [
+   200
+  ]
+ },
+ {
+  "id": "MapInset-full",
+  "componentId": "map-inset",
+  "title": "Full-screen establishing (route draws on at 20×)",
+  "durationInFrames": 450,
+  "background": "none",
+  "stills": [
+   150,
+   425
+  ]
+ },
+ {
+  "id": "MapInset-shorts",
+  "componentId": "map-inset",
+  "title": "9:16 Shorts: corner becomes a top band",
+  "durationInFrames": 300,
+  "width": 1080,
+  "height": 1920,
+  "background": "plate",
+  "stills": [
+   150
+  ]
+ },
+ {
+  "id": "LocationLowerThird",
+  "componentId": "location-lower-third",
+  "title": "Scene open: traffic stop",
+  "durationInFrames": 150,
+  "background": "plate",
+  "stills": [
+   5,
+   75
+  ]
+ },
+ {
+  "id": "LocationLowerThird-shorts",
+  "componentId": "location-lower-third",
+  "title": "9:16 Shorts",
+  "durationInFrames": 150,
+  "width": 1080,
+  "height": 1920,
+  "background": "plate",
+  "stills": [
+   75
+  ]
+ },
+ {
+  "id": "ChapterBar-transition",
+  "componentId": "chapter-bar",
+  "title": "Chapter change (Contact → Escalation), then collapse",
+  "durationInFrames": 240,
+  "background": "plate",
+  "stills": [
+   60,
+   225
+  ]
+ },
+ {
+  "id": "ChapterBar-persistent",
+  "componentId": "chapter-bar",
+  "title": "Persistent labels, equal segments",
+  "durationInFrames": 150,
+  "background": "plate",
+  "stills": [
+   75
+  ]
+ },
+ {
+  "id": "TimeJump-inline",
+  "componentId": "time-jump",
+  "title": "Inline: same scene, +1 min",
+  "durationInFrames": 105,
+  "background": "plate",
+  "stills": [
+   50
+  ]
+ },
+ {
+  "id": "TimeJump-card",
+  "componentId": "time-jump",
+  "title": "Card: arrest → court, +90 days",
+  "durationInFrames": 105,
+  "background": "plate",
+  "stills": [
+   60
+  ]
+ },
+ {
+  "id": "TimeJump-shorts",
+  "componentId": "time-jump",
+  "title": "9:16 Shorts: inline",
+  "durationInFrames": 105,
+  "width": 1080,
+  "height": 1920,
+  "background": "plate",
+  "stills": [
+   50
+  ]
+ },
+ {
+  "id": "MultiAngle-split",
+  "componentId": "multi-angle",
+  "title": "Split: BWC + dashcam, active angle switches",
+  "durationInFrames": 300,
+  "background": "none",
+  "stills": [
+   30,
+   150
+  ]
+ },
+ {
+  "id": "MultiAngle-pip",
+  "componentId": "multi-angle",
+  "title": "PiP: active angle full-frame, other inset",
+  "durationInFrames": 300,
+  "background": "none",
+  "stills": [
+   30,
+   150
+  ]
+ },
+ {
+  "id": "MultiAngle-grid3",
+  "componentId": "multi-angle",
+  "title": "Grid of 3: large slot fixed, highlight moves",
+  "durationInFrames": 270,
+  "background": "none",
+  "stills": [
+   120
+  ]
+ },
+ {
+  "id": "MultiAngle-grid4",
+  "componentId": "multi-angle",
+  "title": "Grid of 4 (2×2)",
+  "durationInFrames": 210,
+  "background": "none",
+  "stills": [
+   120
+  ]
+ },
+ {
+  "id": "MultiAngle-shorts",
+  "componentId": "multi-angle",
+  "title": "9:16 Shorts: active + one, stacked",
+  "durationInFrames": 270,
+  "width": 1080,
+  "height": 1920,
+  "background": "none",
+  "stills": [
+   120
+  ]
+ },
+ {
+  "id": "CallVisualizer",
+  "componentId": "call-visualizer",
+  "title": "911 call over a dimmed still",
+  "durationInFrames": 600,
+  "background": "none",
+  "stills": [
+   90,
+   420
+  ]
+ },
+ {
+  "id": "CallVisualizer-shorts",
+  "componentId": "call-visualizer",
+  "title": "9:16 Shorts (includes a muted word)",
+  "durationInFrames": 300,
+  "width": 1080,
+  "height": 1920,
+  "background": "none",
+  "stills": [
+   250
+  ]
+ },
+ {
+  "id": "CadTicker-panel",
+  "componentId": "cad-ticker",
+  "title": "Panel: entries type in (dispatch time compressed 14×)",
+  "durationInFrames": 360,
+  "background": "plate",
+  "stills": [
+   60,
+   330
+  ]
+ },
+ {
+  "id": "CadTicker-line",
+  "componentId": "cad-ticker",
+  "title": "One-line strip: newest entry only",
+  "durationInFrames": 240,
+  "background": "plate",
+  "stills": [
+   150
+  ]
+ },
+ {
+  "id": "CadTicker-shorts",
+  "componentId": "cad-ticker",
+  "title": "9:16 Shorts",
+  "durationInFrames": 360,
+  "background": "plate",
+  "stills": [
+   330
+  ],
+  "width": 1080,
+  "height": 1920
+ },
+ {
+  "id": "CaseFileCard",
+  "componentId": "case-file-card",
+  "title": "Who's involved + alleged charges",
+  "durationInFrames": 210,
+  "background": "plate",
+  "stills": [
+   120
+  ]
+ },
+ {
+  "id": "CaseFileCard-shorts",
+  "componentId": "case-file-card",
+  "title": "9:16 Shorts",
+  "durationInFrames": 210,
+  "background": "plate",
+  "stills": [
+   120
+  ],
+  "width": 1080,
+  "height": 1920
+ },
+ {
+  "id": "OutcomeCard",
+  "componentId": "outcome-card",
+  "title": "Plea + sentence + source line",
+  "durationInFrames": 210,
+  "background": "plate",
+  "stills": [
+   120
+  ]
+ },
+ {
+  "id": "OutcomeCard-pending",
+  "componentId": "outcome-card",
+  "title": "Pending case (presumption line)",
+  "durationInFrames": 150,
+  "background": "plate",
+  "stills": [
+   100
+  ]
+ },
+ {
+  "id": "OutcomeCard-shorts",
+  "componentId": "outcome-card",
+  "title": "9:16 Shorts",
+  "durationInFrames": 210,
+  "background": "plate",
+  "stills": [
+   120
+  ],
+  "width": 1080,
+  "height": 1920
+ },
+ {
+  "id": "Callout-circle",
+  "componentId": "callout",
+  "title": "Freeze, push in, circle + label",
+  "durationInFrames": 150,
+  "background": "none",
+  "stills": [
+   8,
+   90
+  ]
+ },
+ {
+  "id": "Callout-arrow",
+  "componentId": "callout",
+  "title": "Arrow variant",
+  "durationInFrames": 150,
+  "background": "none",
+  "stills": [
+   90
+  ]
+ },
+ {
+  "id": "SpeedHud-gps",
+  "componentId": "speed-hud",
+  "title": "Measured (GPS) under the corner map, with posted limit",
+  "durationInFrames": 240,
+  "background": "plate",
+  "stills": [
+   120
+  ]
+ },
+ {
+  "id": "SpeedHud-estimated",
+  "componentId": "speed-hud",
+  "title": "Measured unit vs. estimated suspect",
+  "durationInFrames": 240,
+  "background": "plate",
+  "stills": [
+   120
+  ]
+ },
+ {
+  "id": "SpeedHud-solo",
+  "componentId": "speed-hud",
+  "title": "Estimate runs out → HUD hides (no data, no number)",
+  "durationInFrames": 420,
+  "background": "plate",
+  "stills": [
+   60,
+   400
+  ]
+ },
+ {
+  "id": "Captions-scene",
+  "componentId": "captions",
+  "title": "Dialogue (deputy, driver w/ muted word) → narration",
+  "durationInFrames": 540,
+  "background": "plate",
+  "stills": [
+   90,
+   210,
+   420
+  ]
+ },
+ {
+  "id": "Captions-shorts",
+  "componentId": "captions",
+  "title": "9:16 Shorts",
+  "durationInFrames": 540,
+  "background": "plate",
+  "stills": [
+   210
+  ],
+  "width": 1080,
+  "height": 1920
+ },
+ {
+  "id": "Redaction-compare",
+  "componentId": "redaction",
+  "title": "Side by side in motion: blur, pixelate, bar, and the don't",
+  "durationInFrames": 300,
+  "background": "none",
+  "stills": [
+   150
+  ]
+ },
+ {
+  "id": "Redaction-blur",
+  "componentId": "redaction",
+  "title": "Blur (default), full frame",
+  "durationInFrames": 300,
+  "background": "none",
+  "stills": [
+   150
+  ]
+ },
+ {
+  "id": "MuteIndicator-captions",
+  "componentId": "mute-indicator",
+  "title": "Synced to the mute, with the caption",
+  "durationInFrames": 150,
+  "background": "plate",
+  "stills": [
+   92
+  ]
+ },
+ {
+  "id": "AdvisoryCard",
+  "componentId": "advisory-card",
+  "title": "Intro advisory",
+  "durationInFrames": 210,
+  "background": "plate",
+  "stills": [
+   150
+  ]
+ },
+ {
+  "id": "AdvisoryCard-shorts",
+  "componentId": "advisory-card",
+  "title": "9:16 Shorts",
+  "durationInFrames": 210,
+  "background": "plate",
+  "stills": [
+   150
+  ],
+  "width": 1080,
+  "height": 1920
+ },
+ {
+  "id": "Dont-map-inset",
+  "componentId": "style-guide",
+  "title": "Don't: map-inset",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-location-lower-third",
+  "componentId": "style-guide",
+  "title": "Don't: location-lower-third",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-chapter-bar",
+  "componentId": "style-guide",
+  "title": "Don't: chapter-bar",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-time-jump",
+  "componentId": "style-guide",
+  "title": "Don't: time-jump",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-multi-angle",
+  "componentId": "style-guide",
+  "title": "Don't: multi-angle",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-call-visualizer",
+  "componentId": "style-guide",
+  "title": "Don't: call-visualizer",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-cad-ticker",
+  "componentId": "style-guide",
+  "title": "Don't: cad-ticker",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-case-file-card",
+  "componentId": "style-guide",
+  "title": "Don't: case-file-card",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-outcome-card",
+  "componentId": "style-guide",
+  "title": "Don't: outcome-card",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-callout",
+  "componentId": "style-guide",
+  "title": "Don't: callout",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-speed-hud",
+  "componentId": "style-guide",
+  "title": "Don't: speed-hud",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-captions",
+  "componentId": "style-guide",
+  "title": "Don't: captions",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-redaction",
+  "componentId": "style-guide",
+  "title": "Don't: redaction",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-mute-indicator",
+  "componentId": "style-guide",
+  "title": "Don't: mute-indicator",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-advisory-card",
+  "componentId": "style-guide",
+  "title": "Don't: advisory-card",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Dont-budget",
+  "componentId": "style-guide",
+  "title": "Don't: budget",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ },
+ {
+  "id": "Budget-do",
+  "componentId": "style-guide",
+  "title": "Do: overlay budget",
+  "durationInFrames": 90,
+  "background": "none",
+  "stills": [
+   45
+  ]
+ }
+]

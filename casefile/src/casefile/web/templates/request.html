@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% set nav = 'requests' %}
+{% block title %}{{ rid(r) }} · casefile{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/requests">Requests</a> / <a href="/cases/{{ r.case.slug }}">{{ r.case.title }}</a> /</p>
+<h1>{{ rid(r) }} · {{ r.agency.name }} <span class="chip st-{{ r.status }}">{{ r.status.replace('_', ' ') }}</span></h1>
+<p class="sub">{{ r.statute }} · created {{ r.created_at|dt }}{% if r.portal_ref %} · agency ref <b>{{ r.portal_ref }}</b>{% endif %}{% if r.fee_quoted %} · fee quoted ${{ r.fee_quoted }}{% endif %}{% if r.fee_paid %} · paid ${{ r.fee_paid }}{% endif %}{% if r.follow_up_at %} · follow up {{ r.follow_up_at|d }}{% endif %}{% if r.denial_basis %} · denial basis {{ r.denial_basis }}{% endif %}</p>
+
+{% if error %}<div class="alert err" role="alert">{{ error }}</div>{% endif %}
+{% if flash %}<div class="alert ok" role="status">{{ flash }}</div>{% endif %}
+
+<div class="grid2">
+<div>
+  {% if r.status == S.DRAFTED %}
+  <section class="panel approve">
+    <h2>Approve for submission</h2>
+    <p>Approving binds to this exact text: if it is edited, it must be approved again. casefile will not send it; you submit it yourself afterwards.</p>
+    <p class="sub">{{ r.agency.name }}: {{ usage.open }}/{{ max_open }} open, {{ usage.submitted_7d }}/{{ max_new }} submitted in the last 7 days{% if usage.approved_pending %}, {{ usage.approved_pending }} approved and not yet submitted{% endif %}.</p>
+    <form method="post" action="/requests/{{ r.id }}/approve" autocomplete="off">
+      <label>Type <b>{{ rid(r) }}</b> to approve sending this to {{ r.agency.name }}
+        <input name="confirm" required pattern="[Rr]-{{ r.id }}" placeholder="{{ rid(r) }}"></label>
+      <details><summary>Over the rate limit?</summary>
+        <label>Override reason (logged with the violations)<input name="override_reason"></label></details>
+      <button class="btn primary">Approve</button>
+    </form>
+  </section>
+  {% elif r.status == S.APPROVED %}
+  <section class="panel approve">
+    <h2>Submit it yourself, then record it</h2>
+    <ol class="check">
+      {% if r.agency.portal_url and r.agency.portal_url != 'TODO' %}<li>Portal ({{ r.agency.portal_type }}): <a href="{{ r.agency.portal_url }}" target="_blank" rel="noreferrer">{{ r.agency.portal_url }}</a></li>
+      {% else %}<li>Portal URL not set yet. Find it on the agency's site, then <code>casefile agency edit {{ r.agency.id }} --portal-url URL</code></li>{% endif %}
+      {% if r.agency.records_email %}<li>or email <code>{{ r.agency.records_email }}</code></li>{% endif %}
+      <li>Paste the request text below (<button type="button" class="btn small" onclick="navigator.clipboard.writeText(document.getElementById('body').innerText)">copy</button>)</li>
+      <li>Check the form lists every record type: {% for i in r.items %}{{ i.kind }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
+      <li>Use the reply-to address in the letter as the contact email</li>
+      <li>Note the agency's tracking number</li>
+    </ol>
+    <form method="post" action="/requests/{{ r.id }}/submitted" class="row">
+      <label>Agency tracking number<input name="portal_ref"></label>
+      <label>Via<select name="via"><option>portal</option><option>email</option><option>mail</option><option>phone</option></select></label>
+      <label>When (blank = now)<input name="at" placeholder="2026-12-07 14:30"></label>
+      <button class="btn primary">Mark submitted</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if true %}
+  <section class="panel">
+    <h2>Log what happened</h2>
+    <form method="post" action="/requests/{{ r.id }}/log" class="stack">
+      {% if targets %}<label>New status
+        <select name="status"><option value="">(no change)</option>{% for t in targets %}<option value="{{ t }}">{{ t.replace('_', ' ') }}</option>{% endfor %}</select></label>{% endif %}
+      <label>Note<textarea name="note" rows="2" placeholder="what they said, who you spoke to"></textarea></label>
+      <div class="row">
+        <label>Fee quoted<input name="fee_quoted" inputmode="decimal" placeholder="42.50"></label>
+        <label>Denial basis<input name="denial_basis" placeholder="119.071(2)(c)"></label>
+        <label>Agency ref<input name="portal_ref"></label>
+      </div>
+      <button class="btn">Log</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <h2>Request text</h2>
+    <pre id="body" class="body">{{ r.body }}</pre>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Timeline</h2>
+  <ol class="timeline">
+    {% for e in events|reverse %}
+    <li class="ev ev-{{ e.kind }} actor-{{ e.actor }}">
+      <div class="when">{{ e.at|dt }}</div>
+      <div class="what">
+        {% if e.kind == 'status_change' %}<b>{{ (e.from_status or '').replace('_', ' ') }} → {{ e.to_status.replace('_', ' ') }}</b>
+        {% else %}<b>{{ e.kind.replace('_', ' ') }}</b>{% endif %}
+        <span class="sub">by {{ e.actor_name or e.actor }}{% if e.actor != 'human' %} ({{ e.actor }}{% if e.confidence is not none %}, {{ '%.0f'|format(e.confidence * 100) }}%{% endif %}){% endif %}</span>
+        {% if e.note %}<div class="note">{{ e.note }}</div>{% endif %}
+        {% set p = e.payload or {} %}
+        {% if e.kind == 'field_update' and p.changes %}<div class="sub">{% for k, v in p.changes.items() %}{{ k.replace('_', ' ') }}: {{ v.old if v.old is not none else '–' }} → {{ v.new }}{% if not loop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+        {% if e.kind == 'item_update' %}<div class="sub">{{ p.item }}: {{ p.old }} → {{ p.new }}</div>{% endif %}
+        {% if e.kind == 'rate_limit_override' %}<div class="sub warnt">{{ (p.violations or [])|join('; ') }}</div>{% endif %}
+        {% if p.via %}<div class="sub">via {{ p.via }}</div>{% endif %}
+      </div>
+    </li>
+    {% else %}<li class="none">No events.</li>{% endfor %}
+  </ol>
+  <p class="sub">The timeline is append-only: nothing here can be edited or deleted.</p>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}casefile{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/cases">casefile</a>
+    <nav>
+      <a href="/cases" class="{% if nav == 'cases' %}on{% endif %}">Cases</a>
+      <a href="/requests" class="{% if nav == 'requests' %}on{% endif %}">Requests</a>
+      <a href="/videos" class="{% if nav == 'videos' %}on{% endif %}">Videos</a>
+      <a href="/roi" class="{% if nav == 'roi' %}on{% endif %}">ROI</a>
+    </nav>
+    <span class="who">db <code>{{ db_name }}</code> · signed in as <b>{{ operator() }}</b></span>
+  </header>
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

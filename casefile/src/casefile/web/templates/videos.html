@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set nav = 'videos' %}
+{% block title %}Videos · casefile{% endblock %}
+{% block main %}
+<div class="flaghead"><h1>Videos</h1>
+<form method="post" action="/videos/sync" class="inline"><button class="btn primary">Sync from YouTube</button></form></div>
+<p class="hint">Read-only: you upload in YouTube Studio, then link the video to its case here. casefile never uploads or edits anything on YouTube.</p>
+{% if ok %}<p class="alert ok">{{ ok }}</p>{% endif %}
+{% if error %}<p class="alert err">{{ error }}</p>{% endif %}
+
+<section class="panel">
+  <h2>Link an uploaded video</h2>
+  <form method="post" action="/videos/link" class="row">
+    <label>YouTube URL or id <input name="video" required placeholder="https://youtu.be/…"></label>
+    <label>Case(s) it covers
+      <select name="case" multiple required size="{{ [cases|length, 4]|min }}">
+        {% for c in cases %}<option value="{{ c.slug }}">{{ c.slug }} · {{ c.title }}</option>{% endfor %}
+      </select></label>
+    <button class="btn">Link</button>
+  </form>
+</section>
+
+<section class="panel">
+  <table>
+    <thead><tr><th>video</th><th>published</th><th>cases</th><th class="num">views</th><th class="num">likes</th><th>synced</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}{% set v = r.v %}
+      <tr>
+        <td><a href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noreferrer">{{ v.title }}</a>
+          {% if v.privacy_status and v.privacy_status != 'public' %}<span class="chip warn">{{ v.privacy_status }}</span>{% endif %}
+          {% if v.sync_note %}<div class="sub">{{ v.sync_note }}</div>{% endif %}
+          {% if v.export_manifest_sha256 %}<div class="sub">bundle <code>{{ v.export_manifest_sha256[:12] }}</code></div>{% endif %}</td>
+        <td>{{ v.published_at|d if v.published_at else '-' }}</td>
+        <td>{% for c in r.cases %}<a href="/cases/{{ c.slug }}">{{ c.slug }}</a>
+          <form method="post" action="/videos/{{ v.id }}/unlink" class="inline"><input type="hidden" name="case" value="{{ c.slug }}"><button class="btn small" title="unlink this case">×</button></form>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+        <td class="num">{{ '{:,}'.format(v.lifetime.viewCount) if v.lifetime and 'viewCount' in v.lifetime else '-' }}</td>
+        <td class="num">{{ '{:,}'.format(v.lifetime.likeCount) if v.lifetime and 'likeCount' in v.lifetime else '-' }}</td>
+        <td>{{ v.synced_at|dt if v.synced_at else 'never' }}</td>
+        <td><form method="post" action="/videos/{{ v.id }}/unlink" class="inline"><button class="btn small">Forget</button></form></td>
+      </tr>
+    {% else %}<tr><td colspan="7" class="none">No videos linked yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

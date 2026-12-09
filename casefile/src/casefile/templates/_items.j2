@@ -1,0 +1,12 @@
+{# Shared wording for each record kind. `kinds` is a list of RecordKind values. #}
+{% set ITEM_TEXT = {
+  "bwc": "All body-worn camera recordings from every officer or deputy who responded to or was involved in this incident, including recordings of any arrest, search, and transport.",
+  "dashcam": "All in-car (dash) camera recordings from every agency vehicle that responded to or was involved in this incident.",
+  "911": "Audio recordings of all 911 and non-emergency calls relating to this incident, and the associated radio dispatch traffic.",
+  "cad": "The Computer-Aided Dispatch (CAD) report / call history for this incident, including unit times and narrative entries.",
+  "report": "The incident report, any arrest report(s), and all supplemental reports or narratives for this incident.",
+  "other": "Any other recordings or reports relating to this incident.",
+} %}
+{% for k in kinds %}
+{{ loop.index }}. {{ ITEM_TEXT[k] }}
+{% endfor %}

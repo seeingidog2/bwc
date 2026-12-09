@@ -1,0 +1,7 @@
+{
+  "caseId": "case-0417",
+  "fictional": true,
+  "note": "Edit plan: produced by the edit/pipeline, NOT part of the case file. Maps acts to VIDEO time (seconds).",
+  "videoDuration": 1260,
+  "actStarts": {"call": 0, "contact": 150, "escalation": 380, "arrest": 900, "court": 1110}
+}

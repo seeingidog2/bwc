@@ -1,0 +1,195 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"caseId": {
+			"type": "string"
+		},
+		"fps": {
+			"default": 30,
+			"type": "number",
+			"const": 30
+		},
+		"duck": {
+			"default": 0.25,
+			"type": "number",
+			"minimum": 0,
+			"maximum": 1
+		},
+		"jumpThreshold": {
+			"default": 2,
+			"type": "number"
+		},
+		"shots": {
+			"minItems": 1,
+			"type": "array",
+			"items": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"kind": {
+								"type": "string",
+								"const": "footage"
+							},
+							"in": {
+								"type": "number"
+							},
+							"out": {
+								"type": "number"
+							},
+							"sources": {
+								"minItems": 1,
+								"maxItems": 4,
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"layout": {
+								"default": "single",
+								"type": "string",
+								"enum": [
+									"single",
+									"split",
+									"pip",
+									"grid"
+								]
+							},
+							"active": {
+								"type": "string"
+							},
+							"captions": {
+								"default": true,
+								"type": "boolean"
+							},
+							"location": {
+								"type": "string"
+							},
+							"jumpNote": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"id",
+							"kind",
+							"in",
+							"out",
+							"sources"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"kind": {
+								"type": "string",
+								"const": "card"
+							},
+							"card": {
+								"type": "string",
+								"enum": [
+									"advisory",
+									"casefile",
+									"outcome"
+								]
+							},
+							"duration": {
+								"type": "number",
+								"exclusiveMinimum": 0
+							}
+						},
+						"required": [
+							"id",
+							"kind",
+							"card",
+							"duration"
+						]
+					}
+				]
+			}
+		},
+		"narration": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"shotId": {
+						"type": "string"
+					},
+					"at": {
+						"type": "number",
+						"minimum": 0
+					},
+					"text": {
+						"type": "string",
+						"minLength": 1
+					},
+					"audio": {
+						"type": "string"
+					},
+					"duration": {
+						"type": "number",
+						"exclusiveMinimum": 0
+					},
+					"draft": {
+						"type": "boolean"
+					},
+					"author": {
+						"type": "string",
+						"enum": [
+							"human",
+							"llm"
+						]
+					},
+					"citations": {
+						"default": [],
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"ref": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"label",
+								"ref"
+							]
+						}
+					}
+				},
+				"required": [
+					"id",
+					"shotId",
+					"at",
+					"text",
+					"draft",
+					"author"
+				]
+			}
+		}
+	},
+	"required": [
+		"caseId",
+		"shots"
+	],
+	"$id": "https://bwc.invalid/edit.schema.json",
+	"title": "Edit",
+	"description": "Edit (cut list) for the Episode composition, from the records pipeline. Generated from src/schema/edit.ts; do not edit."
+}

@@ -1,0 +1,65 @@
+# Default mute wordlist. One entry per line; matching is case- and accent-insensitive.
+#   word      exact token
+#   stem*     token starts with stem
+#   *part*    token contains part
+#   two words consecutive tokens (wildcards allowed per token)
+# Censored transcripts ("f***", "s**t") are always flagged. Every match is only a suggestion.
+# Override with CASEFILE_PROFANITY_WORDLIST=/path/to/list.txt (copy this file as a start).
+
+# strong profanity
+*fuck*
+*shit*
+bitch*
+cunt*
+motherf*
+asshole*
+ass
+asses
+dumbass*
+jackass*
+bastard*
+goddam*
+god damn
+cocksuck*
+dick
+dicks
+dickhead*
+piss
+pissed
+pussy
+pussies
+twat*
+wank*
+whore*
+slut*
+
+# slurs: always mute
+nigga*
+nigger*
+fag
+fags
+faggot*
+retard
+retards
+retarded
+spic
+spics
+kike*
+chink
+chinks
+wetback*
+tranny
+trannies
+dyke
+dykes
+
+# common Spanish (Florida BWC audio is often bilingual)
+puta*
+puto*
+mierda
+pendej*
+cabron*
+chinga*
+cono
+verga
+maricon*

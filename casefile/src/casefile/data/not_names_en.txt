@@ -1,0 +1,16 @@
+# Words spaCy's small English model tags as PERSON in bodycam speech, though they are not
+# names (seen live on a CBP release: "Driver.", "Subject", "Nah,", "Camera's", "Border Patrol").
+# A NER hit made only of these words is dropped; "Officer Reyes" still flags because of "Reyes".
+# One word or more per line, normalized: lowercase, no apostrophes ("camera's" -> "cameras").
+
+# roles and people-nouns
+driver passenger subject suspect victim witness male female
+sir maam buddy bro brother dude man boss chief partner
+# agencies, ranks, places
+border patrol agent agents officer deputy sheriff sheriffs
+trooper sergeant sarge lieutenant captain corporal detective
+police county office station team unit dispatch medic medics
+ems fire rescue cbp fbi dps
+# radio words and interjections
+copy roger affirmative negative nah yeah yep yo hey okay
+ok alright camera cameras radio

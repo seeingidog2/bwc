@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% set nav = 'cases' %}
+{% block title %}Cut · {{ case.title }} · casefile{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/cases">Cases</a> / <a href="/cases/{{ case.slug }}">{{ case.title }}</a> / <a href="/cases/{{ case.slug }}/production">Production</a> /</p>
+<div class="flaghead">
+  <h1>Cut list <span class="sub">{{ rows|length }} shots · {{ total|ts }}</span></h1>
+  <code class="hint">casefile render {{ case.slug }}</code>
+</div>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+{% if flash %}<div class="alert ok">{{ flash }}</div>{% endif %}
+{% if other_blockers %}<div class="alert err">{{ other_blockers|length }} export blockers on the <a href="/cases/{{ case.slug }}/production">Production page</a> must be fixed before a render.</div>{% endif %}
+{% if cut_checks %}
+<section class="panel">
+  <ul class="checks">{% for c in cut_checks %}<li>{% if c.level == 'blocker' %}<span class="chip st-denied">blocker</span>{% else %}<span class="chip warn">warning</span>{% endif %} {{ c.message }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<div class="review">
+<section class="panel">
+  <div class="controls">
+    <label>File <select id="pfile">{% for a in player.assets %}<option value="{{ a.id }}" {% if not a.proxy %}disabled{% endif %}>{{ a.label }}{% if not a.proxy %} (no proxy){% endif %}</option>{% endfor %}</select></label>
+    <span class="clock" id="pclock">0:00.0</span>
+    <span class="sub" id="pinc"></span>
+  </div>
+  <div class="player"><video id="pvideo" controls preload="metadata"></video><div id="pstop" class="mutebadge" hidden>preview</div></div>
+  <div class="controls">
+    <button class="btn small" id="markin">mark in (i)</button>
+    <button class="btn small" id="markout">mark out (o)</button>
+    <span class="sub" id="marks">no marks</span>
+    <span class="spacer"></span>
+    <span class="hint"><kbd>space</kbd> play · <kbd>←</kbd>/<kbd>→</kbd> 1 s · <kbd>,</kbd>/<kbd>.</kbd> one frame</span>
+  </div>
+
+  <h2 style="margin-top:14px">Add footage shot</h2>
+  <form method="post" action="/cases/{{ case.slug }}/cut/footage" id="addshot">
+    <div class="row">
+      <label>Active file (sound, full frame)<select name="active" id="f_active">{% for a in video %}<option value="{{ a.id }}">A-{{ a.id }} {{ plans[a.id].source_id if a.id in plans else '' }}</option>{% endfor %}</select></label>
+      <label class="narrow">In<input name="t_in" id="f_in" placeholder="1:02.5"></label>
+      <label class="narrow">Out<input name="t_out" id="f_out" placeholder="1:20"></label>
+      <label class="narrow">Layout<select name="layout">{% for l in layouts %}<option>{{ l }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="row">
+      <span class="sub">Also show:</span>
+      {% for a in video %}<label class="inline"><input type="checkbox" name="shown" value="{{ a.id }}"> A-{{ a.id }}</label>{% endfor %}
+      <label class="inline"><input type="checkbox" name="captions" value="1" checked> captions</label>
+    </div>
+    <div class="row">
+      <label class="inline"><input type="checkbox" name="show_location" value="1"> location card</label>
+      <label>Place (optional)<input name="location" placeholder="Orchard Rd &amp; Bell Ave"></label>
+      <label>Time-jump note<input name="jump_note" placeholder="Agent waits for backup"></label>
+      <label class="narrow">At position<input name="position" placeholder="end"></label>
+      <button class="btn primary">Add shot</button>
+    </div>
+    <p class="hint">In/out are times in the active file (the clock above). Other files shown are synced to it.</p>
+  </form>
+  <form method="post" action="/cases/{{ case.slug }}/cut/card" class="row add">
+    <label class="narrow">Card<select name="card">{% for k in cards %}<option>{{ k }}</option>{% endfor %}</select></label>
+    <label class="narrow">Seconds<input name="duration" value="6"></label>
+    <label class="narrow">At position<input name="position" placeholder="end"></label>
+    <button class="btn small">Add card</button>
+  </form>
+</section>
+
+<section class="panel right">
+  <h2>Shots</h2>
+  {% if not rows %}<p class="none">No shots yet. Pick a file, mark in and out, add a shot.</p>{% endif %}
+  <ol class="shots">
+  {% for r in rows %}{% set sh = r.shot %}
+    <li class="shotrow" id="shot-{{ sh.id }}">
+      <div class="fhead">
+        <b>{{ r.n }}</b>
+        <span class="sub">{{ r.start|ts }} +{{ r.length|ts }}</span>
+        {% if sh.kind == 'card' %}<span class="chip">{{ sh.card }} card</span>
+        {% else %}
+          <span class="chip">{{ sh.layout }}</span>
+          <span>A-{{ sh.active_asset_id }} {{ sh.t_in|ts }}–{{ sh.t_out|ts }}</span>
+          {% if sh.asset_ids|length > 1 %}<span class="sub">+ {% for x in sh.asset_ids if x != sh.active_asset_id %}A-{{ x }} {% endfor %}</span>{% endif %}
+          {% if r.doc %}<span class="sub">incident {{ r.doc['in']|ts }}</span>{% endif %}
+          {% if sh.location is not none %}<span class="chip">location</span>{% endif %}
+          <button class="btn small preview" data-asset="{{ sh.active_asset_id }}" data-in="{{ sh.t_in }}" data-out="{{ sh.t_out }}">▶ preview</button>
+        {% endif %}
+        <span class="spacer"></span>
+        <form method="post" action="/cases/{{ case.slug }}/cut/{{ sh.id }}/move" class="inline"><input type="hidden" name="delta" value="-1"><button class="btn small" title="earlier">↑</button></form>
+        <form method="post" action="/cases/{{ case.slug }}/cut/{{ sh.id }}/move" class="inline"><input type="hidden" name="delta" value="1"><button class="btn small" title="later">↓</button></form>
+      </div>
+      <details><summary>edit</summary>
+        <form method="post" action="/cases/{{ case.slug }}/cut/{{ sh.id }}/update">
+        {% if sh.kind == 'card' %}
+          <div class="row"><label class="narrow">Seconds<input name="duration" value="{{ sh.duration_s }}"></label><button class="btn small">Save</button></div>
+        {% else %}
+          <div class="row">
+            <label>Active<select name="active">{% for a in video %}<option value="{{ a.id }}" {% if a.id == sh.active_asset_id %}selected{% endif %}>A-{{ a.id }}</option>{% endfor %}</select></label>
+            <label class="narrow">In<input name="t_in" value="{{ sh.t_in|ts }}"></label>
+            <label class="narrow">Out<input name="t_out" value="{{ sh.t_out|ts }}"></label>
+            <label class="narrow">Layout<select name="layout">{% for l in layouts %}<option {% if l == sh.layout %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+          </div>
+          <div class="row">
+            {% for a in video %}<label class="inline"><input type="checkbox" name="shown" value="{{ a.id }}" {% if a.id in sh.asset_ids %}checked{% endif %}> A-{{ a.id }}</label>{% endfor %}
+            <label class="inline"><input type="checkbox" name="captions" value="1" {% if sh.captions %}checked{% endif %}> captions</label>
+            <label class="inline"><input type="checkbox" name="show_location" value="1" {% if sh.location is not none %}checked{% endif %}> location</label>
+          </div>
+          <div class="row">
+            <label>Place<input name="location" value="{{ sh.location or '' }}"></label>
+            <label>Jump note<input name="jump_note" value="{{ sh.jump_note or '' }}"></label>
+            <button class="btn small">Save</button>
+          </div>
+        {% endif %}
+        </form>
+        <form method="post" action="/cases/{{ case.slug }}/cut/{{ sh.id }}/delete"><button class="btn small">Remove shot</button></form>
+      </details>
+
+      {% for d in r.narration %}{% set cs = cites.get(d.id, []) %}
+      <div class="narr {% if d.is_draft %}draft{% endif %}" id="n-{{ d.id }}">
+        <div class="fhead">
+          <span class="sub">n{{ d.id }} · +{{ d.at_s|ts }}</span>
+          {% if d.author == 'llm' %}<span class="chip llm">LLM · {{ d.model }}</span>{% else %}<span class="chip">human</span>{% endif %}
+          {% if d.is_draft %}<span class="chip warn">draft</span>{% else %}<span class="chip st-confirmed">approved · {{ d.approved_by }}</span>{% endif %}
+          {% if voiced(d) %}<span class="chip">voiced {{ d.tts.duration_s|ts }}</span>{% elif d.tts %}<span class="chip warn">take is stale</span>{% else %}<span class="chip">not voiced</span>{% endif %}
+        </div>
+        <div class="ntext">{{ d.body }}</div>
+        {% if cs %}<ul class="cites">{% for ct in cs %}<li>{% if ct.asset_id and ct.t_start is not none %}<a href="/assets/{{ ct.asset_id }}#t={{ '%.1f'|format(ct.t_start) }}">A-{{ ct.asset_id }} {{ ct.t_start|ts }}</a>{% elif ct.url %}<a href="{{ ct.url }}" rel="noreferrer" target="_blank">{{ ct.url }}</a>{% endif %} <span class="sub">{{ ct.quote or '' }}</span></li>{% endfor %}</ul>
+        {% elif d.author == 'llm' %}<p class="alert err">No source links: cannot be approved.</p>{% endif %}
+        {% if voiced(d) %}<audio controls preload="none" src="/narration/{{ d.id }}.mp3"></audio>{% endif %}
+        <div class="acts">
+          {% if d.is_draft %}
+          <form method="post" action="/cases/{{ case.slug }}/narration/{{ d.id }}/approve" class="inline"><input type="hidden" name="decision" value="approve"><button class="btn small ok" title="You checked the text against its sources">Approve</button></form>
+          {% else %}
+          <form method="post" action="/cases/{{ case.slug }}/narration/{{ d.id }}/approve" class="inline"><input type="hidden" name="decision" value="unapprove"><button class="btn small">Back to draft</button></form>
+          {% endif %}
+          {% if not voiced(d) %}
+          <form method="post" action="/cases/{{ case.slug }}/narration/{{ d.id }}/voice" class="inline"><button class="btn small" {% if not tts_ready %}disabled title="set ELEVENLABS_API_KEY and CASEFILE_ELEVENLABS_VOICE_ID"{% endif %}>Voice it · ElevenLabs, {{ d.body|length }} chars</button></form>
+          {% endif %}
+          <details class="inline"><summary>edit</summary>
+            <form method="post" action="/cases/{{ case.slug }}/narration/{{ d.id }}/update">
+              <textarea name="text" rows="3">{{ d.body }}</textarea>
+              <div class="row">
+                <label class="narrow">Starts at<input name="at" value="{{ d.at_s|ts }}"></label>
+                <label>Shot<select name="shot">{% for r2 in rows %}<option value="{{ r2.shot.id }}" {% if r2.shot.id == d.shot_id %}selected{% endif %}>{{ r2.n }}</option>{% endfor %}<option value="">unplaced</option></select></label>
+                <button class="btn small">Save</button>
+              </div>
+            </form>
+            <form method="post" action="/cases/{{ case.slug }}/narration/{{ d.id }}/delete"><button class="btn small">Delete</button></form>
+          </details>
+        </div>
+      </div>
+      {% endfor %}
+
+      <details class="addnarr"><summary>+ narration</summary>
+        <form method="post" action="/cases/{{ case.slug }}/cut/{{ sh.id }}/narration">
+          <textarea name="text" rows="2" placeholder="What the viewer needs to know here. Roles, not names."></textarea>
+          <div class="row"><label class="narrow">Starts at<input name="at" value="0:00.5"></label><button class="btn small">Add</button></div>
+        </form>
+        {% if sh.kind == 'footage' %}
+        <form method="post" action="/cases/{{ case.slug }}/cut/{{ sh.id }}/suggest"><button class="btn small" {% if not llm_ready %}disabled title="set OPENROUTER_API_KEY"{% endif %}>Suggest a cited draft (LLM)</button></form>
+        {% endif %}
+      </details>
+    </li>
+  {% endfor %}
+  </ol>
+  {% if unplaced %}
+  <h2>Unplaced narration</h2>
+  <ul class="plain">{% for d in unplaced %}<li id="n-{{ d.id }}">n{{ d.id }}: {{ d.body }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+</div>
+<script type="application/json" id="cutdata">{{ player|tojson }}</script>
+<script src="/static/cut.js"></script>
+{% endblock %}

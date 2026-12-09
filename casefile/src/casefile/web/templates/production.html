@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% set nav = 'cases' %}
+{% block title %}Production · {{ case.title }} · casefile{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/cases">Cases</a> / <a href="/cases/{{ case.slug }}">{{ case.title }}</a> /</p>
+<div class="flaghead"><h1>Production hand-off</h1><a class="btn" href="/cases/{{ case.slug }}/cut">Cut list →</a></div>
+<p class="sub">What the Remotion side needs: incident clock, on-screen labels, who is speaking, timeline beats and a redaction check per source. Real names stay here; only labels leave.</p>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+{% if flash %}<div class="alert ok">{{ flash }}</div>{% endif %}
+
+<section class="panel checklist">
+  <div class="flaghead">
+    <h2>Export checklist</h2>
+    <form method="post" action="/cases/{{ case.slug }}/export">
+      <button class="btn primary" {% if exp.blockers %}disabled title="fix the blockers first"{% endif %}>Write case.json</button>
+    </form>
+  </div>
+  {% if exp.blockers %}
+  <ul class="checks">{% for c in exp.blockers %}<li class="blocker"><span class="chip st-denied">blocker</span> <span class="sub">{{ c.area }}</span> {{ c.message }}</li>{% endfor %}</ul>
+  {% else %}<p class="alert ok">No blockers.</p>{% endif %}
+  {% if exp.warnings %}
+  <details {% if not exp.blockers %}open{% endif %}><summary>{{ exp.warnings|length }} warnings</summary>
+  <ul class="checks">{% for c in exp.warnings %}<li><span class="chip warn">warning</span> <span class="sub">{{ c.area }}</span> {{ c.message }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+  <p class="sub">{{ exp.doc.people|length }} people · {{ exp.doc.sources|length }} sources · {{ exp.doc.transcript|length }} caption lines · {{ exp.doc.mutes|length }} mutes · {{ exp.doc.timeline|length }} timeline events.
+  Bundle: <code>{{ out_dir }}</code>{% if exported %} (written){% endif %}. The button writes case.json and reuses media already encoded; encode muted media with <code>casefile export run {{ case.slug }}</code>.</p>
+</section>
+
+<div class="grid2">
+<section class="panel">
+  <h2>Incident</h2>
+  <form method="post" action="/cases/{{ case.slug }}/incident">
+    <div class="row">
+      <label>Timezone (IANA)<input name="timezone" value="{{ case.timezone or '' }}" placeholder="America/Chicago"></label>
+      <label>t0: incident clock zero (local time)<input type="datetime-local" step="0.001" name="t0" value="{{ t0_local }}"></label>
+    </div>
+    <div class="row">
+      <label>Anchor: this file…<select name="anchor_asset"><option value="">(none: place footage by its recorded_at clocks)</option>
+        {% for a in assets %}<option value="{{ a.id }}" {% if case.t0_anchor_asset_id == a.id %}selected{% endif %}>A-{{ a.id }} {{ a.kind }}</option>{% endfor %}</select></label>
+      <label>…at this time is t0 (M:SS.s)<input name="anchor_t" value="{{ case.t0_anchor_s|ts if case.t0_anchor_s is not none else '' }}" placeholder="0:12.5"></label>
+    </div>
+    <div class="row">
+      <label>Incident type<input name="incident_type" value="{{ case.incident_type or '' }}" placeholder="Vehicle pursuit"></label>
+      <label>City<input name="city" value="{{ case.city or '' }}"></label>
+      <label>County<input name="county" value="{{ case.county or '' }}"></label>
+    </div>
+    <div class="row">
+      <label>Agency on screen<input name="agency" value="{{ case.agency_label or '' }}" placeholder="{{ exp.doc.incident.agency if not case.agency_label else '' }}"></label>
+    </div>
+    <div class="row">
+      <label>Latitude<input name="lat" value="{{ case.lat if case.lat is not none else '' }}"></label>
+      <label>Longitude<input name="lon" value="{{ case.lon if case.lon is not none else '' }}"></label>
+      <label class="inline"><input type="checkbox" name="fictional" value="1" {% if case.fictional %}checked{% endif %}> fictional (demo data)</label>
+    </div>
+    <button class="btn">Save incident</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Viewer advisory</h2>
+  <p class="hint">One item per line, shown on the advisory card ("Graphic content", "A person is shot"). Muting and blurring are added automatically.</p>
+  <form method="post" action="/cases/{{ case.slug }}/advisory">
+    <textarea name="items" rows="3">{{ (case.advisory or [])|join('\n') }}</textarea>
+    <button class="btn small">Save advisory</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>People</h2>
+  <p class="hint">Label and role are what the video shows. Use roles ("Deputy A", "Driver"), not names, unless the person is publicly charged. Age is shown for charged people only.</p>
+  {% for p in people %}
+  <form method="post" action="/cases/{{ case.slug }}/people/{{ p.id }}" class="person">
+    <div class="pname">{{ p.name }} <span class="chip">{{ p.role }}</span> <span class="sub">p{{ p.id }}</span></div>
+    <div class="row">
+      <label>Label<input name="label" value="{{ p.label or '' }}" placeholder="Deputy A"></label>
+      <label>Role on screen<select name="screen_role"><option value="">—</option>{% for r in screen_roles %}<option {% if p.screen_role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+      <label>Unit<input name="unit" value="{{ p.unit or '' }}" placeholder="Unit 12"></label>
+      <label class="narrow">Age<input name="age" value="{{ p.age if p.age is not none else '' }}"></label>
+      <label class="inline"><input type="checkbox" name="publicly_charged" value="1" {% if p.publicly_charged %}checked{% endif %}> publicly charged</label>
+      <button class="btn small">Save</button>
+    </div>
+  </form>
+  {% endfor %}
+  <form method="post" action="/cases/{{ case.slug }}/people" class="row add">
+    <label>Name (private)<input name="name"></label>
+    <label>Role in casefile<select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+    <button class="btn small">Add person</button>
+  </form>
+</section>
+</div>
+
+<section class="panel">
+  <h2>Sources</h2>
+  <table>
+    <thead><tr><th>file</th><th>source id</th><th>on screen as / worn by</th><th>incident clock</th><th>faces &amp; plates</th></tr></thead>
+    <tbody>
+    {% for a in assets %}{% set pl = plans.get(a.id) %}
+      <tr>
+        <td>A-{{ a.id }} {{ a.kind }}<br><span class="sub">{{ a.duration_s|ts }}{% if a.recorded_at %} · rec {{ a.recorded_at|dt }}{% endif %}</span>{% if (a.meta or {}).get('proxy') %}<br><a href="/assets/{{ a.id }}">review</a>{% endif %}</td>
+        <td><code>{{ pl.source_id if pl else '' }}</code></td>
+        <td>
+          <form method="post" action="/cases/{{ case.slug }}/assets/{{ a.id }}/source" class="row">
+            <label>Kind<select name="screen_kind"><option value="">{{ 'as ' ~ a.kind if a.kind in source_kinds else '— choose —' }}</option>{% for k in source_kinds %}<option {% if a.screen_kind == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+            <label>Wearer / owner<select name="person_id"><option value="">—</option>{% for p in people %}<option value="{{ p.id }}" {% if a.person_id == p.id %}selected{% endif %}>{{ p.label or p.name }}</option>{% endfor %}</select></label>
+            <button class="btn small">Save</button>
+          </form>
+        </td>
+        <td>{% if pl and pl.placement %}t=0 at <b>{{ pl.placement.offset|ts }}</b><br><span class="sub">{{ pl.placement.basis }}{% if not pl.placement.precise %}, <b class="warnt">approximate</b>{% endif %}</span>{% else %}<span class="warnt">not placed</span>{% endif %}</td>
+        <td>
+          {% if pl and pl.media and pl.media.has_video %}
+            {% set rs = redact.get(a.id) %}
+            {% if rs %}
+              {% if rs.signed %}<span class="chip st-confirmed">signed off</span> <span class="sub">{{ rs.blur }} blurred · {{ rs.keep }} visible</span>
+              {% elif not rs.ran %}<span class="chip warn">not scanned</span>
+              {% elif rs.pending %}<span class="chip warn">{{ rs.pending }} to review</span>
+              {% elif rs.stale %}<span class="chip warn">changed: sign off again</span>
+              {% else %}<span class="chip warn">not signed off</span>{% endif %}
+              <br><a href="/assets/{{ a.id }}/redact">Redaction →</a>
+            {% endif %}
+          {% else %}<span class="sub">no picture</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Speakers</h2>
+  <p class="hint">Diarization labels are voice clusters, not identities: listen before mapping. "Leave out" drops those lines from captions (crosstalk, radio noise); the audio is unchanged.</p>
+  {% if speakers %}
+  <table>
+    <thead><tr><th>file</th><th>speaker</th><th>lines</th><th>sample</th><th>is</th></tr></thead>
+    <tbody>
+    {% for r in speakers %}
+      <tr class="{% if not r.mapped %}unmapped{% endif %}">
+        <td>A-{{ r.asset_id }}</td>
+        <td>{{ r.speaker or '(no label)' }}</td>
+        <td>{{ r.lines }}</td>
+        <td><a href="/assets/{{ r.asset_id }}#t={{ '%.1f'|format(r.first_t) }}">{{ r.first_t|ts }}</a> <span class="sub">“{{ r.sample[:90] }}”</span></td>
+        <td>
+          <form method="post" action="/cases/{{ case.slug }}/assets/{{ r.asset_id }}/speakers" class="row">
+            <input type="hidden" name="speaker" value="{{ r.speaker }}">
+            <select name="person">
+              <option value="">— not mapped —</option>
+              {% for p in people %}<option value="{{ p.id }}" {% if r.mapped and r.person_id == p.id %}selected{% endif %}>{{ p.label or p.name }}{% if p.label %} ({{ p.name }}){% endif %}</option>{% endfor %}
+              <option value="omit" {% if r.mapped and r.person_id is none %}selected{% endif %}>leave out of captions</option>
+            </select>
+            <button class="btn small">Save</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="none">No transcripts yet.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Timeline</h2>
+  <p class="hint">Beats for the chapter line and act starts. Place each at a moment in a file (preferred: it moves with the sync) or at a wall-clock time.</p>
+  {% if events %}
+  <table>
+    <thead><tr><th>t</th><th>act</th><th>title</th><th>placed at</th><th></th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr><td>{{ ev_t.get(e.id)|ts }}</td><td><span class="chip">{{ e.act }}</span></td><td>{{ e.title }}{% if e.detail %}<br><span class="sub">{{ e.detail }}</span>{% endif %}</td>
+      <td>{% if e.asset_id %}A-{{ e.asset_id }} at {{ e.t_asset|ts }}{% else %}{{ e.at|dt }}{% endif %}</td>
+      <td><form method="post" action="/cases/{{ case.slug }}/events/{{ e.id }}/delete"><button class="btn small">Remove</button></form></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <form method="post" action="/cases/{{ case.slug }}/events" class="add">
+    <div class="row">
+      <label class="narrow">Act<select name="act">{% for a in acts %}<option>{{ a }}</option>{% endfor %}</select></label>
+      <label>Title<input name="title" placeholder="Agents approach the car"></label>
+      <label>Detail<input name="detail"></label>
+    </div>
+    <div class="row">
+      <label>In file<select name="asset_id"><option value="">— (use wall clock) —</option>{% for a in assets %}<option value="{{ a.id }}">A-{{ a.id }} {{ a.kind }}</option>{% endfor %}</select></label>
+      <label>at (M:SS.s)<input name="t" placeholder="1:23.5"></label>
+      <label>or wall clock<input type="datetime-local" step="1" name="at"></label>
+      <button class="btn small">Add event</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

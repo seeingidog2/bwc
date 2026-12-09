@@ -1,0 +1,34 @@
+{{ today | longdate }}
+
+{{ agency_name }}
+Public Records Custodian
+
+Re: Public records request: {{ incident_date | longdate }}{% if location %}, {{ location }}{% endif %}
+
+
+Pursuant to Chapter 119, Florida Statutes, I request copies of the following public records relating to an incident on {{ incident_date | longdate }}{% if incident_time %} at approximately {{ incident_time | clock }}{% endif %}{% if location %} at or near {{ location }}{% endif %}{% if incident_ref %} (your case/report number {{ incident_ref }}){% endif %}:
+
+{% include "_items.j2" %}
+
+{% if people %}
+To help locate the records, the following person(s) were involved:
+{% for p in people %}
+- {{ p.name }}{% if p.role != "other" %} ({{ p.role }}){% endif %}
+
+{% endfor %}
+
+{% endif %}
+Please provide the records in their original electronic format where available (for example, the original video files rather than screen recordings), by download link or email.
+
+If you contend that any portion of these records is exempt from disclosure, please redact only that portion, release the remainder, and state the specific statutory basis for each exemption claimed.
+
+If the cost of fulfilling this request will exceed ${{ fee_threshold }}, please send me an itemized estimate before proceeding.
+
+Please direct all correspondence about this request to {{ reply_to }}.
+
+{% if requester_name %}
+Sincerely,
+{{ requester_name }}
+{% else %}
+Thank you.
+{% endif %}

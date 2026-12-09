@@ -1,0 +1,37 @@
+{{ today | longdate }}
+
+{{ agency_name }}
+Officer for Public Information
+
+Re: Public information request: {{ incident_date | longdate }}{% if location %}, {{ location }}{% endif %}
+
+
+Pursuant to the Texas Public Information Act, Chapter 552, Texas Government Code{% if "bwc" in kinds %}, and, for body-worn camera recordings, Section 1701.661, Texas Occupations Code{% endif %}, I request copies of the following information relating to an incident on {{ incident_date | longdate }}{% if incident_time %} at approximately {{ incident_time | clock }}{% endif %}{% if location %} at or near {{ location }}{% endif %}{% if incident_ref %} (your case/report number {{ incident_ref }}){% endif %}:
+
+{% include "_items.j2" %}
+
+{% if "bwc" in kinds %}
+As required by Section 1701.661(a), Occupations Code, this request for body-worn camera recordings provides:
+- Date of the recording: {{ incident_date | longdate }}
+- Approximate time of the recording: {{ incident_time | clock }}
+- Specific location where the recording occurred: {{ location }}
+- Name of at least one person who is a subject of the recording: {{ people | map(attribute="name") | join("; ") }}
+
+{% elif people %}
+To help locate the information, the following person(s) were involved: {{ people | map(attribute="name") | join("; ") }}.
+
+{% endif %}
+Please provide the information in its original electronic format where available (for example, the original video files rather than screen recordings), by download link or email.
+
+If you intend to withhold any portion of this information, please release all portions that are not excepted from disclosure and identify the specific exception claimed for each portion withheld.
+
+If the cost of fulfilling this request will exceed ${{ fee_threshold }}, please send me an itemized estimate before proceeding.
+
+Please direct all correspondence about this request to {{ reply_to }}.
+
+{% if requester_name %}
+Sincerely,
+{{ requester_name }}
+{% else %}
+Thank you.
+{% endif %}

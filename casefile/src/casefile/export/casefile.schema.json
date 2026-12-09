@@ -1,0 +1,565 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"id": {
+			"type": "string"
+		},
+		"fictional": {
+			"default": false,
+			"description": "true for invented fixture data; real-data tools (fetch-basemap) refuse fictional cases",
+			"type": "boolean"
+		},
+		"incident": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string"
+				},
+				"type": {
+					"type": "string"
+				},
+				"t0": {
+					"type": "string",
+					"description": "ISO-8601 with offset, e.g. 2026-03-14T23:38:00-04:00"
+				},
+				"timezone": {
+					"type": "string"
+				},
+				"location": {
+					"type": "object",
+					"properties": {
+						"city": {
+							"type": "string"
+						},
+						"county": {
+							"type": "string"
+						},
+						"state": {
+							"type": "string"
+						},
+						"stateAbbr": {
+							"type": "string"
+						},
+						"lat": {
+							"type": "number"
+						},
+						"lng": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"city",
+						"county",
+						"state",
+						"stateAbbr",
+						"lat",
+						"lng"
+					]
+				},
+				"agency": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"title",
+				"type",
+				"t0",
+				"timezone",
+				"location",
+				"agency"
+			]
+		},
+		"advisory": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
+		"people": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"label": {
+						"type": "string"
+					},
+					"role": {
+						"type": "string",
+						"enum": [
+							"deputy",
+							"officer",
+							"sergeant",
+							"dispatcher",
+							"caller",
+							"suspect",
+							"passenger",
+							"witness",
+							"victim",
+							"bystander",
+							"narrator"
+						]
+					},
+					"unit": {
+						"type": "string"
+					},
+					"age": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"id",
+					"label",
+					"role"
+				]
+			}
+		},
+		"sources": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"911",
+							"bwc",
+							"dashcam",
+							"cad",
+							"report",
+							"aerial",
+							"cctv"
+						]
+					},
+					"personId": {
+						"type": "string"
+					},
+					"badge": {
+						"type": "string"
+					},
+					"offset": {
+						"default": 0,
+						"type": "number"
+					}
+				},
+				"required": [
+					"id",
+					"kind",
+					"badge"
+				]
+			}
+		},
+		"timeline": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"t": {
+						"type": "number"
+					},
+					"act": {
+						"type": "string",
+						"enum": [
+							"call",
+							"contact",
+							"escalation",
+							"arrest",
+							"court"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"detail": {
+						"type": "string"
+					},
+					"sourceId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"t",
+					"act",
+					"title"
+				]
+			}
+		},
+		"transcript": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"t": {
+						"type": "number"
+					},
+					"end": {
+						"type": "number"
+					},
+					"speakerId": {
+						"type": "string"
+					},
+					"text": {
+						"type": "string"
+					},
+					"sourceId": {
+						"type": "string"
+					},
+					"muted": {
+						"default": [],
+						"type": "array",
+						"items": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"type": "number"
+								},
+								{
+									"type": "number"
+								}
+							],
+							"items": false,
+							"minItems": 2,
+							"maxItems": 2
+						}
+					}
+				},
+				"required": [
+					"t",
+					"end",
+					"speakerId",
+					"text"
+				]
+			}
+		},
+		"cad": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"t": {
+						"type": "number"
+					},
+					"unit": {
+						"type": "string"
+					},
+					"code": {
+						"type": "string"
+					},
+					"text": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"t",
+					"text"
+				]
+			}
+		},
+		"route": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"suspect",
+							"unit"
+						]
+					},
+					"label": {
+						"type": "string"
+					},
+					"points": {
+						"minItems": 2,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"t": {
+									"type": "number"
+								},
+								"lat": {
+									"type": "number"
+								},
+								"lng": {
+									"type": "number"
+								},
+								"speedMph": {
+									"type": "number"
+								},
+								"speedSource": {
+									"type": "string",
+									"enum": [
+										"gps",
+										"radar",
+										"report",
+										"estimated"
+									]
+								}
+							},
+							"required": [
+								"t",
+								"lat",
+								"lng"
+							]
+						}
+					}
+				},
+				"required": [
+					"id",
+					"kind",
+					"label",
+					"points"
+				]
+			}
+		},
+		"annotations": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"t": {
+						"type": "number"
+					},
+					"sourceId": {
+						"type": "string"
+					},
+					"x": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 1
+					},
+					"y": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 1
+					},
+					"r": {
+						"default": 0.05,
+						"type": "number"
+					},
+					"shape": {
+						"default": "circle",
+						"type": "string",
+						"enum": [
+							"circle",
+							"arrow",
+							"box"
+						]
+					},
+					"label": {
+						"type": "string"
+					},
+					"detail": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"t",
+					"sourceId",
+					"x",
+					"y",
+					"label"
+				]
+			}
+		},
+		"redactions": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"sourceId": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"face",
+							"plate",
+							"screen",
+							"document",
+							"other"
+						]
+					},
+					"style": {
+						"type": "string",
+						"enum": [
+							"blur",
+							"pixelate",
+							"bar"
+						]
+					},
+					"boxes": {
+						"minItems": 1,
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"t": {
+									"type": "number"
+								},
+								"x": {
+									"type": "number"
+								},
+								"y": {
+									"type": "number"
+								},
+								"w": {
+									"type": "number"
+								},
+								"h": {
+									"type": "number"
+								}
+							},
+							"required": [
+								"t",
+								"x",
+								"y",
+								"w",
+								"h"
+							]
+						}
+					}
+				},
+				"required": [
+					"id",
+					"sourceId",
+					"kind",
+					"boxes"
+				]
+			}
+		},
+		"mutes": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"t": {
+						"type": "number"
+					},
+					"end": {
+						"type": "number"
+					},
+					"sourceId": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"language",
+							"pii"
+						]
+					}
+				},
+				"required": [
+					"t",
+					"end",
+					"sourceId",
+					"kind"
+				]
+			}
+		},
+		"charges": {
+			"default": [],
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"statute": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"degree": {
+						"type": "string"
+					},
+					"personId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"statute",
+					"description",
+					"personId"
+				]
+			}
+		},
+		"outcome": {
+			"type": "object",
+			"properties": {
+				"status": {
+					"type": "string",
+					"enum": [
+						"pending",
+						"convicted",
+						"pleaded",
+						"acquitted",
+						"dismissed",
+						"diverted"
+					]
+				},
+				"disposition": {
+					"type": "string"
+				},
+				"sentence": {
+					"type": "string"
+				},
+				"date": {
+					"type": "string"
+				},
+				"court": {
+					"type": "string"
+				},
+				"caseNumber": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"status",
+				"disposition",
+				"court",
+				"caseNumber"
+			]
+		}
+	},
+	"required": [
+		"id",
+		"incident",
+		"people",
+		"sources",
+		"timeline",
+		"transcript"
+	],
+	"$id": "https://bwc.invalid/casefile.schema.json",
+	"title": "CaseFile",
+	"description": "Case file: the input contract between the records pipeline and the overlay components. Generated from src/schema/casefile.ts; do not edit."
+}

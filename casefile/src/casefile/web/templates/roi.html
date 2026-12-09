@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set nav = 'roi' %}
+{% block title %}ROI · casefile{% endblock %}
+{% macro n(v, f='{:,.0f}') %}{{ '-' if v is none else f.format(v) }}{% endmacro %}
+{% macro money(v) %}{{ '-' if v is none else '${:,.2f}'.format(v) }}{% endmacro %}
+{% macro groups(title, gs) %}
+<section class="panel">
+  <h2>{{ title }}</h2>
+  <table class="roi">
+    <thead><tr><th></th><th class="num">cases</th><th class="num">published</th><th class="num">requests</th><th class="num">fulfilled</th><th class="num">denied</th>
+      <th class="num">fees paid</th><th class="num">views</th><th class="num">views / $</th><th class="num">median wait (d)</th><th class="num">views / day waited</th><th class="num">revenue</th><th class="num">revenue / $</th></tr></thead>
+    <tbody>
+    {% for g in gs %}
+      <tr><td>{{ g.name }}</td><td class="num">{{ g.cases }}</td><td class="num">{{ g.published }}</td><td class="num">{{ g.requests }}</td><td class="num">{{ g.fulfilled }}</td><td class="num">{{ g.denied }}</td>
+        <td class="num">{{ money(g.fees) }}</td><td class="num">{{ n(g.views) }}</td><td class="num">{{ n(g.views_per_dollar, '{:,.1f}') }}</td>
+        <td class="num">{{ n(g.median_wait_days) }}</td><td class="num">{{ n(g.views_per_day_waited, '{:,.1f}') }}</td>
+        <td class="num">{{ money(g.revenue) }}</td><td class="num">{{ n(g.revenue_per_dollar, '{:.2f}') }}</td></tr>
+    {% else %}<tr><td colspan="13" class="none">No data yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endmacro %}
+{% block main %}
+<h1>ROI</h1>
+<p class="hint">Views are lifetime views, split evenly between a video's cases and then between the agencies that supplied a case's footage. Fees are everything paid, published or not (dead ends cost money too). Wait is submitted → fulfilled. "-" means no data, or nothing to divide by (free footage). Export with <code>casefile youtube roi --csv DIR</code>.</p>
+{{ groups('Per agency', rep.agencies) }}
+{{ groups('Per case type', rep.types) }}
+<section class="panel">
+  <h2>Per case</h2>
+  <table class="roi">
+    <thead><tr><th>case</th><th>type</th><th class="num">videos</th><th class="num">views</th><th class="num">first {{ rep.window_days }} days</th><th class="num">fees paid</th><th class="num">views / $</th><th class="num">wait (d)</th><th class="num">views / day waited</th><th class="num">revenue</th><th>agencies</th></tr></thead>
+    <tbody>
+    {% for c in rep.cases %}
+      <tr><td><a href="/cases/{{ c.slug }}">{{ c.slug }}</a></td><td>{{ c.incident_type }}</td><td class="num">{{ c.videos }}</td><td class="num">{{ n(c.views) }}</td><td class="num">{{ n(c.views_window) }}</td>
+        <td class="num">{{ money(c.fees) }}</td><td class="num">{{ n(c.views_per_dollar, '{:,.1f}') }}</td><td class="num">{{ n(c.wait_days) }}</td><td class="num">{{ n(c.views_per_day_waited, '{:,.1f}') }}</td>
+        <td class="num">{{ money(c.revenue) }}</td><td>{{ c.agencies|join(', ') }}</td></tr>
+    {% else %}<tr><td colspan="11" class="none">No published or requested cases yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

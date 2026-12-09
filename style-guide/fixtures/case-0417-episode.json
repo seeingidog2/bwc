@@ -1,0 +1,77 @@
+{
+	"$schema": "./edit.schema.json",
+	"caseId": "case-0417",
+	"shots": [
+		{
+			"id": "s1",
+			"kind": "card",
+			"card": "advisory",
+			"duration": 5
+		},
+		{
+			"id": "s2",
+			"kind": "footage",
+			"in": 205,
+			"out": 222,
+			"sources": [
+				"bwc-a"
+			],
+			"location": "Orchard Rd & Bell Ave"
+		},
+		{
+			"id": "s3",
+			"kind": "footage",
+			"in": 290,
+			"out": 305,
+			"sources": [
+				"bwc-b",
+				"dash-12"
+			],
+			"layout": "split",
+			"active": "bwc-b",
+			"jumpNote": "Deputy A runs the plate"
+		},
+		{
+			"id": "s4",
+			"kind": "footage",
+			"in": 305,
+			"out": 318,
+			"sources": [
+				"dash-12",
+				"bwc-b"
+			],
+			"layout": "pip",
+			"active": "dash-12"
+		},
+		{
+			"id": "s5",
+			"kind": "card",
+			"card": "casefile",
+			"duration": 6
+		}
+	],
+	"narration": [
+		{
+			"id": "n1",
+			"shotId": "s2",
+			"at": 0.5,
+			"text": "Just before midnight, a deputy pulls over a sedan on Orchard Road.",
+			"draft": true,
+			"author": "llm",
+			"citations": [
+				{
+					"label": "Deputy A BWC 3:25",
+					"ref": "segment:fixture-1"
+				}
+			]
+		},
+		{
+			"id": "n2",
+			"shotId": "s5",
+			"at": 0.5,
+			"text": "Charges are accusations, not findings of guilt.",
+			"draft": false,
+			"author": "human"
+		}
+	]
+}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set nav = 'cases' %}
+{% block title %}{{ case.title }} · casefile{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/cases">Cases</a> /</p>
+<div class="flaghead"><h1>{{ case.title }} <span class="chip">{{ case.status.replace('_', ' ') }}</span></h1>
+<a class="btn" href="/cases/{{ case.slug }}/production">Production hand-off →</a></div>
+<p class="sub">{{ case.state }}{% if case.incident_date %} · {{ case.incident_date }}{% endif %}{% if case.location_text %} · {{ case.location_text }}{% endif %}{% if case.incident_ref %} · ref {{ case.incident_ref }}{% endif %} · <code>{{ case.slug }}</code></p>
+{% if case.source_links %}<p class="sub">Sources: {% for l in case.source_links %}<a href="{{ l }}" rel="noreferrer" target="_blank">{{ l }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+
+<div class="grid2">
+<section class="panel">
+  <h2>Requests</h2>
+  {% if requests %}
+  <table>
+    <thead><tr><th>id</th><th>agency</th><th>status</th><th>follow up</th></tr></thead>
+    <tbody>
+    {% for r in requests %}
+      <tr><td><a href="/requests/{{ r.id }}">{{ rid(r) }}</a></td><td>{{ r.agency.name }}</td>
+      <td><span class="chip st-{{ r.status }}">{{ r.status.replace('_', ' ') }}</span></td><td>{{ r.follow_up_at|d }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="none">No requests. Draft one with <code>casefile request draft {{ case.slug }} AGENCY</code>.</p>{% endif %}
+</section>
+<section class="panel">
+  <h2>People</h2>
+  {% if case.people %}
+  <ul class="plain">{% for p in case.people %}<li>{{ p.name }} <span class="chip">{{ p.role }}</span>{% if p.role == 'officer' %} <span class="sub">(not auto-flagged)</span>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="none">None recorded. Names you add are flagged in transcripts (officers excepted).</p>{% endif %}
+</section>
+</div>
+
+{% if videos %}
+<section class="panel">
+  <h2>Published</h2>
+  <ul class="plain">{% for v in videos %}<li><a href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noreferrer">{{ v.title }}</a>
+    <span class="sub">{{ v.published_at|d if v.published_at else 'not synced' }}{% if v.lifetime and 'viewCount' in v.lifetime %} · {{ '{:,}'.format(v.lifetime.viewCount) }} views{% endif %}</span></li>{% endfor %}</ul>
+  <p class="sub"><a href="/videos">Videos</a> · <a href="/roi">ROI</a></p>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Footage and records</h2>
+  {% if assets %}
+  <table>
+    <thead><tr><th>id</th><th>kind</th><th>file</th><th>length</th><th>sync (start in ref time)</th><th>flags</th><th></th></tr></thead>
+    <tbody>
+    {% for a in assets %}
+      {% set fc = flag_counts[a.id] %}{% set o = offsets.get(a.id) %}
+      <tr>
+        <td>A-{{ a.id }}</td><td>{{ a.kind }}</td><td>{{ a.original_filename or '' }}</td><td>{{ a.duration_s|ts }}</td>
+        <td>{% if o %}{% if o.asset_id == o.ref_asset_id %}reference{% else %}{{ (-o.offset_s)|ts }} <span class="sub">{{ o.method }}{% if not o.confident %}, <b class="warnt">LOW confidence</b>{% endif %}</span>{% endif %}{% endif %}</td>
+        <td>{% if fc.suggested %}<span class="chip warn">{{ fc.suggested }} to review</span>{% endif %}{% if fc.confirmed %}<span class="chip st-fulfilled">{{ fc.confirmed }} confirmed</span>{% endif %}{% if fc.rejected %}<span class="chip">{{ fc.rejected }} rejected</span>{% endif %}</td>
+        <td>{% if (a.meta or {}).get('proxy') %}<a class="btn" href="/assets/{{ a.id }}">Review</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="none">No files yet: <code>casefile asset add {{ case.slug }} FILE</code></p>{% endif %}
+</section>
+{% endblock %}
